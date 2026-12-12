@@ -12,6 +12,7 @@ mod form;
 mod i18n;
 mod models;
 mod query;
+mod scan;
 mod stats;
 mod theme;
 

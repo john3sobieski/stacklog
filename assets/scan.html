@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacklog scanner</title>
+<style>
+  body { margin: 0; padding: 24px; background: #000; color: #ddd; font: 18px system-ui, sans-serif; text-align: center; }
+  label { display: block; margin: 32px 0; padding: 24px; border: 1px solid #555; border-radius: 14px; }
+  input { display: none; }
+</style>
+</head>
+<body>
+<h1>Stacklog</h1>
+<label>Scan barcode<input id="photo" type="file" accept="image/*" capture="environment"></label>
+<p id="status" aria-live="polite"></p>
+<script>
+  const input = document.getElementById("photo");
+  const status = document.getElementById("status");
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+    status.textContent = "Sending...";
+    try {
+      // Downscale and re-encode as JPEG: smaller upload, one format for the app.
+      const img = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.9));
+      const reply = await fetch("/scan" + location.search, { method: "POST", body: blob });
+      status.textContent = await reply.text();
+    } catch (e) {
+      status.textContent = "Failed: " + e.message;
+    }
+    input.value = "";
+  });
+</script>
+</body>
+</html>
