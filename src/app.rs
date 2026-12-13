@@ -16,6 +16,7 @@ use crate::form::{format_price, formats_for, Form, CURRENCIES};
 use crate::i18n::{self, format_label, tf, tp, tr, Lang, Msg};
 use crate::models::{Category, Item, ItemData, Status};
 use crate::query::{self, SortKey};
+use crate::scan_window::ScanAction;
 use crate::stats::{self, CategoryStats, Stats};
 use crate::theme::{self, outline, ACCENT, GOLD, GREEN, RED, ROW_FILL, ROW_STROKE, TEXT_DIM};
 use crate::chrome;
@@ -281,6 +282,7 @@ pub struct LibraryApp {
     sort: SortKey,
     stats: Stats,
     stats_open: bool,
+    scanner: Option<crate::scan_window::ScanPanel>,
     tab: Category,
     filter: StatusFilter,
     view: ViewMode,
@@ -330,6 +332,7 @@ impl LibraryApp {
             sort: saved("ui_sort").and_then(|s| SortKey::from_id(&s)).unwrap_or_default(),
             stats: Stats::default(),
             stats_open: false,
+            scanner: None,
             tab,
             filter: saved("ui_filter").and_then(|s| StatusFilter::parse(&s)).unwrap_or(StatusFilter::All),
             view: saved("ui_view").and_then(|s| ViewMode::parse(&s)).unwrap_or(ViewMode::List),
@@ -396,7 +399,7 @@ impl LibraryApp {
                 !popup_open && i.consume_key(egui::Modifiers::NONE, egui::Key::Escape),
             )
         });
-        let modal = self.form.is_some() || self.stats_open;
+        let modal = self.form.is_some() || self.stats_open || self.scanner.is_some();
         if find && !modal {
             self.focus_search = true;
         }
@@ -412,12 +415,37 @@ impl LibraryApp {
     fn close_modal(&mut self) {
         if self.form.as_ref().is_some_and(|f| !f.busy) {
             self.form = None;
-        } else if self.form.is_none() && self.stats_open {
+        } else if self.form.is_none() {
             self.stats_open = false;
+            self.scanner = None;
         }
     }
 
+    fn known_codes(&self) -> Vec<(String, String)> {
+        let items = self.db.as_ref().and_then(|db| db.list(None, None).ok()).unwrap_or_default();
+        items.into_iter().filter_map(|i| Some((i.data.barcode?, i.data.title))).collect()
+    }
+
+    /// Opens a new item with the scanned barcode and looks it up online.
+    fn add_scanned(&mut self, barcode: &str, category: Category) {
+        self.tab = category;
+        self.reload();
+        let mut form = Form::new(category);
+        form.barcode = barcode.to_string();
+        // TMDB has no barcode search, so movies only get the field filled.
+        let search = category != Category::Movie;
+        self.lookup = Lookup::default();
+        if search {
+            self.start_search(&form);
+        }
+        self.form = Some(form);
+    }
+
     fn reload(&mut self) {
+        let known = self.known_codes();
+        if let Some(scanner) = self.scanner.as_mut() {
+            scanner.known = known;
+        }
         let Some(db) = &self.db else { return };
         match db.list(Some(self.tab), self.filter.to_status()) {
             Ok(items) => {
@@ -727,6 +755,15 @@ impl LibraryApp {
                 }
                 if ui.button(tr(Msg::SpentButton)).on_hover_text(tr(Msg::SpentHover)).clicked() {
                     self.stats_open = !self.stats_open;
+                }
+                if ui.button("Scanner").clicked() {
+                    match crate::scan_window::ScanPanel::start() {
+                        Ok(mut panel) => {
+                            panel.known = self.known_codes();
+                            self.scanner = Some(panel);
+                        }
+                        Err(e) => self.notice = Some((e, true)),
+                    }
                 }
                 ui.add_enabled_ui(self.backup.is_none() && self.db.is_some(), |ui| {
                     ui.menu_button(tr(Msg::BackupMenu), |ui| {
@@ -1171,7 +1208,7 @@ impl eframe::App for LibraryApp {
             self.messages_ui(ui);
             self.list_ui(ui);
         });
-        if self.form.is_some() || self.stats_open {
+        if self.form.is_some() || self.stats_open || self.scanner.is_some() {
             // A click outside an open drop-down only closes the drop-down, as with Esc.
             let popup_open = ctx.memory(|m| m.any_popup_open());
             if theme::modal_backdrop(ctx, chrome::TITLE_H) && !popup_open {
@@ -1180,6 +1217,14 @@ impl eframe::App for LibraryApp {
         }
         self.form_window(ctx);
         self.stats_window(ctx);
+        // The server keeps running while a scanned item is being edited.
+        if self.form.is_none() && !self.stats_open {
+            match self.scanner.as_mut().map(|s| s.show(ctx, accent)) {
+                Some(ScanAction::Close) => self.scanner = None,
+                Some(ScanAction::Add(code, category)) => self.add_scanned(code.as_str(), category),
+                Some(ScanAction::None) | None => {}
+            }
+        }
         self.save_prefs();
         chrome::edges(ctx);
     }

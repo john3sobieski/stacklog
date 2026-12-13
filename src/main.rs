@@ -13,6 +13,7 @@ mod i18n;
 mod models;
 mod query;
 mod scan;
+mod scan_window;
 mod stats;
 mod theme;
 
