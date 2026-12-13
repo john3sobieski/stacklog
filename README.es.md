@@ -27,6 +27,7 @@ Stacklog lleva la cuenta de lo que ya tienes en la estantería y de lo que aún 
 - Películas y series de **TMDB** por título (necesitas tu propia clave API gratuita).
 - Libros de **Open Library** por ISBN o por título y autor (sin clave).
 - Eliges la edición correcta entre los resultados con un clic. La entrada manual siempre funciona.
+- **Escanear códigos de barras con el móvil**: fotografía un código y el elemento se rellena en el PC (ver [Escanear con el móvil](#escanear-con-el-móvil)).
 
 **Navegación**
 - **Lista** con portadas grandes o **cuadrícula** de portadas, en modo **amplio** o **compacto**.
@@ -60,6 +61,27 @@ Los archivos no están firmados digitalmente, así que Windows SmartScreen puede
 ### Clave de TMDB (solo películas)
 
 La búsqueda de películas usa TMDB, que exige una clave API personal. Crea una cuenta gratuita en [themoviedb.org](https://www.themoviedb.org), solicita una clave API en los ajustes de la cuenta y pégala en Stacklog: abre el formulario de añadir en la pestaña DVD / BLU-RAY y pulsa **Clave API**. La clave se guarda solo en tu carpeta de datos (`settings.json`) y solo sale del ordenador en las peticiones a TMDB.
+
+## Escanear con el móvil
+
+Stacklog puede leer códigos de barras de fotos hechas con el móvil. No hace falta instalar nada en el móvil: el PC sirve una pequeña página web y el móvil la abre en el navegador.
+
+1. Conecta el móvil y el PC a **la misma red Wi-Fi**.
+2. En Stacklog pulsa **Escáner** en la barra superior. Aparece una ventana con un código QR.
+3. Escanea el QR con la cámara del móvil y abre el enlace. Pulsa **Escanear código de barras** y fotografía el código: de cerca, recto, con todo el código en el encuadre y sin reflejos.
+4. El código aparece en la ventana de Stacklog. Junto a él:
+   - para un libro (ISBN) hay un botón **Añadir libro**;
+   - para cualquier otro código pulsa **CD** o **DVD / Blu-ray**, porque el código de barras no indica qué tipo de disco es.
+5. Se abre el formulario con el código de barras ya escrito. Para CD y libros la búsqueda en línea (MusicBrainz, Open Library) arranca sola: elige el resultado con **Usar**, revisa los campos y pulsa **Guardar**. Hasta que lo hagas, no se guarda nada. Para DVD / Blu-ray solo se rellena el código de barras, porque TMDB no busca por código de barras: escribe el título y usa la búsqueda.
+6. Tras **Guardar** (o Esc) vuelves a la ventana del escáner para el siguiente elemento. Cierra la ventana para detener el escáner.
+
+Si el código ya está en tu biblioteca, la ventana muestra **Ya está en la biblioteca** con el título.
+
+Conviene saber:
+- La conexión **no está cifrada**: úsala solo en tu red doméstica. La dirección contiene un secreto aleatorio y el escáner funciona solo mientras su ventana está abierta. La foto va únicamente a tu PC, no a internet.
+- Si la página no se abre en el móvil, lo más probable es que Windows la bloquee: pon el tipo de red de este PC en **Privada** y permite Stacklog en el firewall cuando Windows lo pregunte. La ventana también muestra el resultado de una autoprueba.
+- Se leen EAN-13 (incluido ISBN), UPC-A y EAN-8. Los códigos cortos UPC-E no son compatibles. La página del móvil usa el idioma de la aplicación.
+- Probado en Android. En iPhone no se ha probado.
 
 ## Atajos
 

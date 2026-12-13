@@ -756,7 +756,7 @@ impl LibraryApp {
                 if ui.button(tr(Msg::SpentButton)).on_hover_text(tr(Msg::SpentHover)).clicked() {
                     self.stats_open = !self.stats_open;
                 }
-                if ui.button("Scanner").clicked() {
+                if ui.button(tr(Msg::ScannerButton)).on_hover_text(tr(Msg::ScannerHover)).clicked() {
                     match crate::scan_window::ScanPanel::start() {
                         Ok(mut panel) => {
                             panel.known = self.known_codes();

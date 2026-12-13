@@ -9,6 +9,8 @@ use std::time::Duration;
 
 use tiny_http::{Header, Method, Request, Response, Server};
 
+use crate::i18n::{self, tf, tr, tr_in, Lang, Msg};
+
 const PAGE: &str = include_str!("../assets/scan.html");
 /// Largest photo side in pixels; the page downscales to 1600.
 const MAX_SIDE: u32 = 4000;
@@ -66,6 +68,22 @@ impl Barcode {
     }
 }
 
+fn escape_html(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
+}
+
+/// The phone page in the given language.
+fn render_page(lang: Lang) -> String {
+    let texts = [
+        ("{lang}", lang.code()),
+        ("{title}", tr_in(lang, Msg::PhoneTitle)),
+        ("{scan}", tr_in(lang, Msg::PhoneScan)),
+        ("{sending}", tr_in(lang, Msg::PhoneSending)),
+        ("{failed}", tr_in(lang, Msg::PhoneFailed)),
+    ];
+    texts.iter().fold(PAGE.to_string(), |page, (key, value)| page.replace(key, &escape_html(value)))
+}
+
 /// Checks a request target like `/scan?t=TOKEN` and returns the path if the token fits.
 pub fn authorized_path<'a>(target: &'a str, token: &str) -> Option<&'a str> {
     let (path, query) = target.split_once('?')?;
@@ -111,9 +129,9 @@ pub struct ScanServer {
 
 impl ScanServer {
     pub fn start() -> Result<(Self, Receiver<ScanEvent>), String> {
-        let ip = lan_ip().ok_or("No local network connection")?;
+        let ip = lan_ip().ok_or_else(|| tr(Msg::ScanNoNetwork).to_string())?;
         let server = Server::http(SocketAddr::new(ip, 0)).map_err(|e| e.to_string())?;
-        let addr = server.server_addr().to_ip().ok_or("No server address")?;
+        let addr = server.server_addr().to_ip().ok_or_else(|| tr(Msg::ScanNoAddress).to_string())?;
         let mut random = [0u8; 16];
         getrandom::fill(&mut random).map_err(|e| e.to_string())?;
         let token: String = random.iter().map(|b| format!("{b:02x}")).collect();
@@ -163,22 +181,22 @@ fn handle(mut request: Request, token: &str, events: &Sender<ScanEvent>) {
     let post = *request.method() == Method::Post;
     match path.as_deref() {
         None => reply(request, 403, TEXT, "Forbidden"),
-        Some("/") if get => reply(request, 200, "text/html; charset=utf-8", PAGE),
+        Some("/") if get => reply(request, 200, "text/html; charset=utf-8", &render_page(i18n::current())),
         Some("/scan") if post => {
             if !request.body_length().is_some_and(|n| n <= MAX_UPLOAD_BYTES) {
-                return reply(request, 413, TEXT, "Photo is too large");
+                return reply(request, 413, TEXT, tr(Msg::PhoneTooLarge));
             }
             let mut photo = Vec::new();
             let limit = MAX_UPLOAD_BYTES as u64;
             if request.as_reader().take(limit).read_to_end(&mut photo).is_err() {
-                return reply(request, 400, TEXT, "Upload failed");
+                return reply(request, 400, TEXT, tr(Msg::PhoneUploadFailed));
             }
             let (event, message) = match decode(&photo) {
                 Some(code) => {
-                    let message = format!("Found: {}", code.as_str());
+                    let message = tf(Msg::PhoneFound, &[&code.as_str()]);
                     (ScanEvent::Found(code), message)
                 }
-                None => (ScanEvent::NotRecognized, "Barcode not recognized, try again".into()),
+                None => (ScanEvent::NotRecognized, tr(Msg::PhoneNotRecognized).to_string()),
             };
             let _ = events.send(event);
             reply(request, 200, TEXT, &message);
@@ -216,6 +234,14 @@ mod tests {
         let upc = Barcode::parse("036000291452").unwrap();
         assert!(upc.matches("0036000291452"));
         assert!(!upc.matches("4006381333931"));
+    }
+
+    #[test]
+    fn phone_page_is_translated_and_escaped() {
+        let page = render_page(Lang::Fr);
+        assert!(page.contains("lang=\"fr\"") && page.contains("Scanner le code-barres"));
+        assert!(!["{lang}", "{title}", "{scan}", "{sending}", "{failed}"].iter().any(|k| page.contains(k)));
+        assert_eq!(escape_html("a\"b<c>&'"), "a&quot;b&lt;c&gt;&amp;&#39;");
     }
 
     #[test]

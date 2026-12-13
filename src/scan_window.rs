@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Vec2};
 
+use crate::i18n::{tf, tr, Msg};
 use crate::models::Category;
 use crate::scan::{Barcode, CodeKind, ScanEvent, ScanServer};
 use crate::theme;
@@ -29,7 +30,7 @@ pub struct ScanPanel {
 impl ScanPanel {
     pub fn start() -> Result<Self, String> {
         let (server, events) = ScanServer::start()?;
-        Ok(Self { known: Vec::new(), server, events, codes: Vec::new(), failed: false, self_test: "Self-test: running".into(), stopped: None })
+        Ok(Self { known: Vec::new(), server, events, codes: Vec::new(), failed: false, self_test: tr(Msg::ScanSelfTestRunning).into(), stopped: None })
     }
 
     /// Draws the window and reports what the user picked.
@@ -43,9 +44,9 @@ impl ScanPanel {
                     }
                 }
                 ScanEvent::NotRecognized => self.failed = true,
-                ScanEvent::SelfTest(Ok(())) => self.self_test = "Self-test: OK".into(),
-                ScanEvent::SelfTest(Err(e)) => self.self_test = format!("Self-test failed: {e}"),
-                ScanEvent::Stopped(e) => self.stopped = Some(format!("Server stopped: {e}")),
+                ScanEvent::SelfTest(Ok(())) => self.self_test = tr(Msg::ScanSelfTestOk).into(),
+                ScanEvent::SelfTest(Err(e)) => self.self_test = tf(Msg::ScanSelfTestFailed, &[&e]),
+                ScanEvent::Stopped(e) => self.stopped = Some(tf(Msg::ScanServerStopped, &[&e])),
             }
         }
         // Server events do not wake egui, so poll.
@@ -60,9 +61,9 @@ impl ScanPanel {
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
                 ui.set_width(360.0);
-                close = theme::window_header(ui, "Phone scanner", accent);
-                ui.label("Scan with your phone (same Wi-Fi). Home networks only: no encryption.");
-                ui.label("Page does not open? Set this PC's network to Private and allow Stacklog in the firewall.");
+                close = theme::window_header(ui, tr(Msg::ScanTitle), accent);
+                ui.label(tr(Msg::ScanIntro));
+                ui.label(tr(Msg::ScanFirewallHint));
                 qr_ui(ui, &self.server.url);
                 ui.add(egui::Label::new(&self.server.url).wrap());
                 ui.label(&self.self_test);
@@ -70,7 +71,7 @@ impl ScanPanel {
                     ui.label(error);
                 }
                 if self.failed {
-                    ui.label("Last photo was not recognized.");
+                    ui.label(tr(Msg::ScanLastFailed));
                 }
                 egui::ScrollArea::vertical().max_height(120.0).show(ui, |ui| {
                     for (index, code) in self.codes.iter().enumerate() {
@@ -78,7 +79,7 @@ impl ScanPanel {
                             ui.monospace(code.as_str());
                             // A barcode cannot tell a CD from a DVD, so the user picks.
                             let choices: &[(&str, Category)] = match code.kind() {
-                                CodeKind::Book => &[("Add book", Category::Book)],
+                                CodeKind::Book => &[(tr(Msg::ScanAddBook), Category::Book)],
                                 CodeKind::Disc => &[("CD", Category::Music), ("DVD / Blu-ray", Category::Movie)],
                             };
                             for &(label, category) in choices {
@@ -88,7 +89,7 @@ impl ScanPanel {
                             }
                         });
                         if let Some((_, title)) = self.known.iter().find(|(stored, _)| code.matches(stored)) {
-                            ui.label(format!("Already in library: {title}"));
+                            ui.label(tf(Msg::ScanAlreadyInLibrary, &[title]));
                         }
                     }
                 });

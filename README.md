@@ -27,6 +27,7 @@ Stacklog keeps track of what is already on your shelf and what you still want to
 - Movies and series from **TMDB** by title (needs your own free API key).
 - Books from **Open Library** by ISBN or title and author (no key needed).
 - Pick the right edition from the results with one click. Manual entry always works too.
+- **Scan barcodes with your phone**: photograph a barcode, and the item is prefilled on your PC (see [Scanning with your phone](#scanning-with-your-phone)).
 
 **Browsing**
 - **List** with large covers or a **Grid** of covers, in a **Roomy** or **Compact** layout.
@@ -60,6 +61,27 @@ The files are not code-signed, so Windows SmartScreen may warn about an unknown 
 ### TMDB key (movies only)
 
 Movie lookup uses TMDB, which requires a personal API key. Create a free account at [themoviedb.org](https://www.themoviedb.org), request an API key in your account settings and paste it into Stacklog: open the add form on the DVD / BLU-RAY tab and press **API key**. The key is stored only in your data folder (`settings.json`) and never leaves your computer except in requests to TMDB.
+
+## Scanning with your phone
+
+Stacklog can read barcodes from photos taken with your phone. No app is needed on the phone: the PC runs a small web page, and the phone opens it in the browser.
+
+1. Connect the phone and the PC to **the same Wi-Fi**.
+2. In Stacklog press **Scanner** in the top bar. A window with a QR code appears.
+3. Scan the QR code with the phone camera and open the link. Tap **Scan barcode** and photograph the barcode: close up, flat, whole code in the frame, no glare.
+4. The code shows up in the Stacklog window. Next to it:
+   - for a book (ISBN) there is **Add book**;
+   - for any other code press **CD** or **DVD / Blu-ray**, because a barcode does not say which kind of disc it is.
+5. The add form opens with the barcode filled in. For CDs and books the online lookup (MusicBrainz, Open Library) starts by itself: pick the result with **Use**, check the fields and press **Save**. Nothing is saved until you do it. For DVD / Blu-ray only the barcode is filled in, because TMDB cannot search by barcode: type the title and use the search.
+6. After **Save** (or Esc) you are back in the scanner window for the next item. Close the window to stop the scanner.
+
+If the code is already in your library, the window shows **Already in library** with the title.
+
+Good to know:
+- The connection is **not encrypted**: use it only in your home network. The address contains a random secret, and the scanner works only while its window is open. The photo goes to your PC only, not to the internet.
+- If the page does not open on the phone, Windows is most likely blocking it: set the network type of this PC to **Private** and allow Stacklog in the firewall when Windows asks. The window also shows a self-test result.
+- EAN-13 (including ISBN), UPC-A and EAN-8 are read. Short UPC-E codes are not supported. The phone page uses the language of the app.
+- Tested on Android. iPhone has not been tested.
 
 ## Shortcuts
 

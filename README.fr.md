@@ -27,6 +27,7 @@ Stacklog garde la trace de ce qui est déjà sur vos étagères et de ce que vou
 - Films et séries depuis **TMDB** par titre (il faut votre propre clé API gratuite).
 - Livres depuis **Open Library** par ISBN ou par titre et auteur (sans clé).
 - La bonne édition se choisit dans les résultats d'un seul clic. La saisie manuelle fonctionne toujours.
+- **Scanner des codes-barres avec le téléphone** : photographiez un code-barres et la fiche se préremplit sur le PC (voir [Scanner avec le téléphone](#scanner-avec-le-téléphone)).
 
 **Navigation**
 - **Liste** avec de grandes jaquettes ou **grille** de jaquettes, en mode **aéré** ou **compact**.
@@ -60,6 +61,27 @@ Les fichiers ne sont pas signés numériquement, Windows SmartScreen peut donc a
 ### Clé TMDB (films uniquement)
 
 La recherche de films passe par TMDB, qui exige une clé API personnelle. Créez un compte gratuit sur [themoviedb.org](https://www.themoviedb.org), demandez une clé API dans les paramètres du compte et collez-la dans Stacklog : ouvrez le formulaire d'ajout dans l'onglet DVD / BLU-RAY et cliquez sur **Clé API**. La clé est stockée uniquement dans votre dossier de données (`settings.json`) et ne quitte l'ordinateur que dans les requêtes vers TMDB.
+
+## Scanner avec le téléphone
+
+Stacklog peut lire les codes-barres de photos prises avec votre téléphone. Rien à installer sur le téléphone : le PC sert une petite page web que le téléphone ouvre dans son navigateur.
+
+1. Connectez le téléphone et le PC au **même Wi-Fi**.
+2. Dans Stacklog, cliquez sur **Scanner** dans la barre du haut. Une fenêtre avec un QR code apparaît.
+3. Scannez le QR code avec l'appareil photo du téléphone et ouvrez le lien. Touchez **Scanner le code-barres** et photographiez le code : de près, à plat, le code entier dans le cadre, sans reflets.
+4. Le code apparaît dans la fenêtre de Stacklog. À côté :
+   - pour un livre (ISBN) il y a **Ajouter le livre** ;
+   - pour tout autre code, choisissez **CD** ou **DVD / Blu-ray**, car un code-barres n'indique pas de quel type de disque il s'agit.
+5. Le formulaire s'ouvre avec le code-barres déjà saisi. Pour les CD et les livres, la recherche en ligne (MusicBrainz, Open Library) démarre toute seule : choisissez le résultat avec **Utiliser**, vérifiez les champs et cliquez sur **Enregistrer**. Rien n'est enregistré tant que vous ne le faites pas. Pour les DVD / Blu-ray, seul le code-barres est rempli, car TMDB ne sait pas chercher par code-barres : saisissez le titre et utilisez la recherche.
+6. Après **Enregistrer** (ou Échap) vous revenez à la fenêtre du scanner pour la fiche suivante. Fermez la fenêtre pour arrêter le scanner.
+
+Si le code est déjà dans votre bibliothèque, la fenêtre affiche **Déjà dans la bibliothèque** avec le titre.
+
+Bon à savoir :
+- La connexion n'est **pas chiffrée** : utilisez-la uniquement sur votre réseau domestique. L'adresse contient un secret aléatoire et le scanner ne fonctionne que tant que sa fenêtre est ouverte. La photo va uniquement vers votre PC, pas vers internet.
+- Si la page ne s'ouvre pas sur le téléphone, Windows la bloque probablement : mettez le type de réseau de ce PC sur **Privé** et autorisez Stacklog dans le pare-feu quand Windows le demande. La fenêtre affiche aussi le résultat d'un autotest.
+- Les codes EAN-13 (y compris ISBN), UPC-A et EAN-8 sont lus. Les codes courts UPC-E ne sont pas pris en charge. La page du téléphone utilise la langue de l'application.
+- Testé sur Android. Pas testé sur iPhone.
 
 ## Raccourcis
 

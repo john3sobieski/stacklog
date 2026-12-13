@@ -140,6 +140,11 @@ pub fn tr(msg: Msg) -> &'static str {
     text(current(), msg)
 }
 
+/// A message in a given language, regardless of the current one.
+pub fn tr_in(lang: Lang, msg: Msg) -> &'static str {
+    text(lang, msg)
+}
+
 /// A message with `{0}`, `{1}`... replaced by the arguments.
 pub fn tf(msg: Msg, args: &[&dyn Display]) -> String {
     fill(tr(msg), args)
@@ -936,6 +941,80 @@ messages! {
         "Das Anfragelimit von TMDB ist erreicht. Versuche es gleich noch einmal",
         "Limite de requêtes TMDB atteinte. Réessayez dans un instant"
     ],
+
+    // Phone scanner window
+    ScannerButton => ["Scanner", "Сканер", "Escáner", "Scanner", "Scanner"],
+    ScannerHover => [
+        "Scan barcodes with your phone",
+        "Сканировать штрихкоды телефоном",
+        "Escanear códigos de barras con el móvil",
+        "Strichcodes mit dem Handy scannen",
+        "Scanner des codes-barres avec le téléphone"
+    ],
+    ScanTitle => ["Phone scanner", "Сканер на телефоне", "Escáner en el móvil", "Handy-Scanner", "Scanner sur téléphone"],
+    ScanIntro => [
+        "Scan the QR code with your phone (same Wi-Fi). Use home networks only: the connection is not encrypted.",
+        "Отсканируйте QR-код телефоном (та же сеть Wi-Fi). Только для домашних сетей: соединение не шифруется.",
+        "Escanea el código QR con el móvil (misma red Wi-Fi). Solo para redes domésticas: la conexión no está cifrada.",
+        "Scanne den QR-Code mit dem Handy (gleiches WLAN). Nur für Heimnetzwerke: Die Verbindung ist nicht verschlüsselt.",
+        "Scannez le QR code avec votre téléphone (même Wi-Fi). Réseaux domestiques uniquement : la connexion n'est pas chiffrée."
+    ],
+    ScanFirewallHint => [
+        "Page does not open? Set this PC's network to Private and allow Stacklog in the firewall.",
+        "Страница не открывается? Поставьте этому ПК тип сети «Частная» и разрешите Stacklog в брандмауэре.",
+        "¿No se abre la página? Pon la red de este PC como Privada y permite Stacklog en el firewall.",
+        "Seite öffnet sich nicht? Stelle das Netzwerk dieses PCs auf „Privat“ und erlaube Stacklog in der Firewall.",
+        "La page ne s'ouvre pas ? Passez le réseau de ce PC en « Privé » et autorisez Stacklog dans le pare-feu."
+    ],
+    ScanSelfTestRunning => ["Self-test: running", "Самопроверка: идёт", "Autoprueba: en curso", "Selbsttest: läuft", "Autotest : en cours"],
+    ScanSelfTestOk => ["Self-test: OK", "Самопроверка: OK", "Autoprueba: OK", "Selbsttest: OK", "Autotest : OK"],
+    ScanSelfTestFailed => [
+        "Self-test failed: {0}",
+        "Самопроверка не прошла: {0}",
+        "Autoprueba fallida: {0}",
+        "Selbsttest fehlgeschlagen: {0}",
+        "Échec de l'autotest : {0}"
+    ],
+    ScanServerStopped => ["Server stopped: {0}", "Сервер остановлен: {0}", "Servidor detenido: {0}", "Server angehalten: {0}", "Serveur arrêté : {0}"],
+    ScanLastFailed => [
+        "Last photo was not recognized.",
+        "Последнее фото не распознано.",
+        "No se reconoció la última foto.",
+        "Das letzte Foto wurde nicht erkannt.",
+        "La dernière photo n'a pas été reconnue."
+    ],
+    ScanAddBook => ["Add book", "Добавить книгу", "Añadir libro", "Buch hinzufügen", "Ajouter le livre"],
+    ScanAlreadyInLibrary => [
+        "Already in library: {0}",
+        "Уже в библиотеке: {0}",
+        "Ya está en la biblioteca: {0}",
+        "Schon in der Bibliothek: {0}",
+        "Déjà dans la bibliothèque : {0}"
+    ],
+    ScanNoNetwork => [
+        "No local network connection",
+        "Нет подключения к локальной сети",
+        "Sin conexión a la red local",
+        "Keine Verbindung zum lokalen Netzwerk",
+        "Pas de connexion au réseau local"
+    ],
+    ScanNoAddress => ["No server address", "Нет адреса сервера", "Sin dirección del servidor", "Keine Serveradresse", "Pas d'adresse du serveur"],
+
+    // Page opened on the phone (the server fills it in the app language)
+    PhoneTitle => ["Stacklog scanner", "Сканер Stacklog", "Escáner de Stacklog", "Stacklog-Scanner", "Scanner Stacklog"],
+    PhoneScan => ["Scan barcode", "Сканировать штрихкод", "Escanear código de barras", "Strichcode scannen", "Scanner le code-barres"],
+    PhoneSending => ["Sending...", "Отправка...", "Enviando...", "Wird gesendet...", "Envoi..."],
+    PhoneFailed => ["Failed: {0}", "Ошибка: {0}", "Error: {0}", "Fehlgeschlagen: {0}", "Échec : {0}"],
+    PhoneFound => ["Found: {0}", "Найдено: {0}", "Encontrado: {0}", "Gefunden: {0}", "Trouvé : {0}"],
+    PhoneNotRecognized => [
+        "Barcode not recognized, try again",
+        "Штрихкод не распознан, попробуйте ещё раз",
+        "Código no reconocido, inténtalo de nuevo",
+        "Strichcode nicht erkannt, versuche es noch einmal",
+        "Code-barres non reconnu, réessayez"
+    ],
+    PhoneTooLarge => ["Photo is too large", "Фото слишком большое", "La foto es demasiado grande", "Das Foto ist zu groß", "La photo est trop grande"],
+    PhoneUploadFailed => ["Upload failed", "Не удалось загрузить фото", "Error al subir la foto", "Upload fehlgeschlagen", "Échec de l'envoi"],
 }
 
 #[cfg(test)]

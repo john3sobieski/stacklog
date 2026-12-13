@@ -27,6 +27,7 @@ Stacklog behält im Blick, was schon im Regal steht und was du noch kaufen wills
 - Filme und Serien aus **TMDB** per Titel (dafür brauchst du deinen eigenen kostenlosen API-Schlüssel).
 - Bücher aus **Open Library** per ISBN oder Titel und Autor (ohne Schlüssel).
 - Die passende Ausgabe wählst du mit einem Klick aus den Ergebnissen. Die manuelle Eingabe funktioniert immer.
+- **Strichcodes mit dem Handy scannen**: Strichcode fotografieren, und der Eintrag wird am PC vorausgefüllt (siehe [Scannen mit dem Handy](#scannen-mit-dem-handy)).
 
 **Ansicht**
 - **Liste** mit großen Covern oder **Raster** aus Covern, **geräumig** oder **kompakt**.
@@ -60,6 +61,27 @@ Die Dateien sind nicht signiert, daher kann Windows SmartScreen beim ersten Star
 ### TMDB-Schlüssel (nur für Filme)
 
 Die Filmsuche nutzt TMDB, das einen persönlichen API-Schlüssel verlangt. Lege ein kostenloses Konto auf [themoviedb.org](https://www.themoviedb.org) an, beantrage in den Kontoeinstellungen einen API-Schlüssel und füge ihn in Stacklog ein: Öffne das Formular zum Hinzufügen im Tab DVD / BLU-RAY und klicke auf **API-Schlüssel**. Der Schlüssel liegt nur in deinem Datenordner (`settings.json`) und verlässt den Computer nur in Anfragen an TMDB.
+
+## Scannen mit dem Handy
+
+Stacklog kann Strichcodes aus Fotos lesen, die du mit dem Handy aufnimmst. Auf dem Handy muss nichts installiert werden: Der PC stellt eine kleine Webseite bereit, die das Handy im Browser öffnet.
+
+1. Verbinde Handy und PC mit **demselben WLAN**.
+2. Drücke in Stacklog oben auf **Scanner**. Ein Fenster mit einem QR-Code erscheint.
+3. Scanne den QR-Code mit der Handykamera und öffne den Link. Tippe auf **Strichcode scannen** und fotografiere den Strichcode: aus der Nähe, gerade, der ganze Code im Bild, ohne Spiegelungen.
+4. Der Code erscheint im Stacklog-Fenster. Daneben:
+   - bei einem Buch (ISBN) gibt es **Buch hinzufügen**;
+   - bei jedem anderen Code wählst du **CD** oder **DVD / Blu-ray**, weil der Strichcode nicht verrät, um welche Disc es sich handelt.
+5. Das Formular öffnet sich mit eingetragenem Strichcode. Bei CDs und Büchern startet die Online-Suche (MusicBrainz, Open Library) von selbst: Wähle das Ergebnis mit **Übernehmen**, prüfe die Felder und drücke **Speichern**. Bis du das tust, wird nichts gespeichert. Bei DVD / Blu-ray wird nur der Strichcode eingetragen, weil TMDB nicht nach Strichcode suchen kann: Gib den Titel ein und nutze die Suche.
+6. Nach **Speichern** (oder Esc) bist du zurück im Scanner-Fenster für den nächsten Eintrag. Schließe das Fenster, um den Scanner zu beenden.
+
+Ist der Code schon in deiner Bibliothek, zeigt das Fenster **Schon in der Bibliothek** mit dem Titel.
+
+Gut zu wissen:
+- Die Verbindung ist **nicht verschlüsselt**: Nutze sie nur im Heimnetzwerk. Die Adresse enthält ein zufälliges Geheimnis, und der Scanner läuft nur, solange sein Fenster geöffnet ist. Das Foto geht nur an deinen PC, nicht ins Internet.
+- Öffnet sich die Seite am Handy nicht, blockiert sie meist Windows: Stelle den Netzwerktyp dieses PCs auf **Privat** und erlaube Stacklog in der Firewall, wenn Windows fragt. Das Fenster zeigt außerdem das Ergebnis eines Selbsttests.
+- Gelesen werden EAN-13 (auch ISBN), UPC-A und EAN-8. Kurze UPC-E-Codes werden nicht unterstützt. Die Handyseite verwendet die Sprache der App.
+- Auf Android getestet. Auf dem iPhone nicht getestet.
 
 ## Tastenkürzel
 
